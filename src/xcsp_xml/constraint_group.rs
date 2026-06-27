@@ -32,8 +32,10 @@ pub mod xcsp3_xml {
     #[derive(Deserialize, Debug)]
     pub struct ConstraintGroup {
         #[serde(rename = "@class", default)]
+        #[allow(dead_code)]
         pub class: String,
         #[serde(rename = "@id", default)]
+        #[allow(dead_code)]
         pub id: String,
         #[serde(rename = "$value", default)]
         pub constraints: Box<ConstraintType>,

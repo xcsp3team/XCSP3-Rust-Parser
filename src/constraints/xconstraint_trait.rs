@@ -119,11 +119,10 @@ pub mod xcsp3_core {
         let mut max = -1;
         for value in list.iter() {
             match value {
-                XVarVal::IntArgument(index) => {
-                    if *index as i32 > max {
-                        max = *index as i32;
+                XVarVal::IntArgument(index)
+                    if *index > max => {
+                        max = *index;
                     }
-                }
                 _ => (),
             }
         }
@@ -132,13 +131,13 @@ pub mod xcsp3_core {
 
     pub fn arg_in_var(value: &XVarVal) -> i32 {
         match value {
-            XVarVal::IntArgument(index) => *index as i32,
+            XVarVal::IntArgument(index) => *index,
             _ => -1,
         }
     }
     pub fn arg_in_operand(operand: &Operand) -> i32 {
         match operand {
-            Operand::IntArgument(index) => *index as i32,
+            Operand::IntArgument(index) => *index,
             _ => -1,
         }
     }

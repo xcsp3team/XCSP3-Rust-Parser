@@ -49,8 +49,8 @@ pub mod xcsp3_core {
                     positive_ones.push(token.to_string());
                 }
             }
-            let pos = list_to_vec_var_val(&*positive_ones.join(" "));
-            let neg = list_to_vec_var_val(&*negative_ones.join(" "));
+            let pos = list_to_vec_var_val(&positive_ones.join(" "));
+            let neg = list_to_vec_var_val(&negative_ones.join(" "));
             Self::new(pos, neg, set)
         }
 

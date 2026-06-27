@@ -47,7 +47,7 @@ pub mod xcsp3_core {
             self.values = inject_parameters_in_list(&self.values, arg, tmp);
         }
         fn max_args_used(&self) -> i32 {
-            max(max_arg_in_list(&*self.scope), max_arg_in_list(&*self.values))
+            max(max_arg_in_list(&self.scope), max_arg_in_list(&self.values))
         }
     }
 

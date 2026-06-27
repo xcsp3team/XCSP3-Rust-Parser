@@ -25,13 +25,6 @@
 * THE SOFTWARE.
 *=============================================================================
 */
-
-/**
-# this mod is about the xml file, and xcsp_xml_model is used to read the xml from file,
-
-*/
-
-/// only pub this mod
 pub mod xcsp_xml_model;
 
 //private mod

@@ -45,11 +45,6 @@ use std::error::Error;
 pub struct XcspRunner;
 
 impl XcspRunner {
-    /// Charge le fichier XML situé à `path` et appelle les méthodes du `callback`
-    /// au fur et à mesure du parsing.
-    ///
-    /// Retourne une erreur si le fichier est introuvable ou mal formé.
-
     pub fn run<C: XcspCallback>(path: &str, callback: &mut C) -> Result<(), Box<dyn std::error::Error>> {
         pub fn call_var(id: String, domain: &XDomainInteger, callback: &mut dyn XcspCallback) {
             if domain.is_interval() {
@@ -90,9 +85,9 @@ impl XcspRunner {
                     for sz in all.iter() {
                         let brackets: String = sz.iter().map(|n| format!("[{}]", n)).collect();
                         let var_id = format!("{}{}", av.id, brackets);
-                        let tmp = av.find_variable(&*brackets);
+                        let tmp = av.find_variable(&brackets);
                         for (_s, domain) in &tmp {
-                            if XDomainInteger::default().equals(domain) && av.has_others() == false {
+                            if XDomainInteger::default().equals(domain) && !av.has_others() {
                             } else {
                                 call_var(var_id.clone(), domain, callback);
                             }
@@ -134,7 +129,7 @@ impl XcspRunner {
                     while i + nb <= len || (inner.circular() && i < len) {
                         let arg: Vec<XVarVal> = (0..nb).map(|j| arguments[(i + j) % len].clone()).collect();
                         let mut c = inner.template().clone();
-                        c.extract_parameters(&*arg);
+                        c.extract_parameters(&arg);
                         Self::build_constraint(callback, &mut c)?;
                         i += inner.offset() as usize;
                     }
@@ -170,25 +165,25 @@ impl XcspRunner {
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XAllDifferent(inner) => {
                 if scope_contains_expressions(inner.scope()) {
-                    let scope: Vec<ExpressionTree> = to_expression_list(&inner.scope(), &inner.set());
-                    callback.on_constraint_all_different_v2(&*scope);
+                    let scope: Vec<ExpressionTree> = to_expression_list(inner.scope(), inner.set());
+                    callback.on_constraint_all_different_v2(&scope);
                 } else {
-                    let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
-                    callback.on_constraint_all_different_v1(&*scope);
+                    let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
+                    callback.on_constraint_all_different_v1(&scope);
                 }
             }
             XConstraintType::XAllDifferentExcept(inner) => {
-                let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
-                callback.on_constraint_all_different_except(&*scope, &*inner.except());
+                let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
+                callback.on_constraint_all_different_except(&scope, &inner.except());
             }
 
             XConstraintType::XAllDifferentList(inner) => {
                 let tmp: Vec<_> = inner.lists().iter().map(|e| to_var_list(e, inner.set())).collect();
-                callback.on_constraint_all_different_list(&*tmp);
+                callback.on_constraint_all_different_list(&tmp);
             }
             XConstraintType::XAllDifferentMatrix(inner) => {
                 let tmp: Vec<_> = inner.matrix().iter().map(|e| to_var_list(e, inner.set())).collect();
-                callback.on_constraint_all_different_matrix(&*tmp);
+                callback.on_constraint_all_different_matrix(&tmp);
             }
 
             //---------------------------------------------------------------------------------------------------
@@ -196,20 +191,20 @@ impl XcspRunner {
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XAllEqual(inner) => {
                 if scope_contains_expressions(inner.scope()) {
-                    let scope: Vec<ExpressionTree> = to_expression_list(&inner.scope(), &inner.set());
-                    callback.on_constraint_all_equal_v2(&*scope);
+                    let scope: Vec<ExpressionTree> = to_expression_list(inner.scope(), inner.set());
+                    callback.on_constraint_all_equal_v2(&scope);
                 } else {
-                    let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
-                    callback.on_constraint_all_equal_v1(&*scope);
+                    let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
+                    callback.on_constraint_all_equal_v1(&scope);
                 }
             }
             XConstraintType::XExtension(inner) => {
-                let scope = to_var_list(&inner.scope(), &inner.set());
+                let scope = to_var_list(inner.scope(), inner.set());
                 if scope.len() == 1 {
                     let tmp: Vec<_> = inner.tuples().iter().flatten().copied().collect();
-                    callback.on_constraint_unary(&scope[0], &*tmp, inner.is_support());
+                    callback.on_constraint_unary(&scope[0], &tmp, inner.is_support());
                 } else {
-                    callback.on_constraint_extension(&*scope, inner.tuples(), inner.is_support(), inner.has_star());
+                    callback.on_constraint_extension(&scope, inner.tuples(), inner.is_support(), inner.has_star());
                 }
             }
 
@@ -219,7 +214,7 @@ impl XcspRunner {
             XConstraintType::XIntention(inner) => {
                 let tree = inner.to_tree();
                 let scope = tree.get_scope();
-                callback.on_constraint_intention(&*scope, &tree);
+                callback.on_constraint_intention(&scope, &tree);
             }
 
             //---------------------------------------------------------------------------------------------------
@@ -228,37 +223,37 @@ impl XcspRunner {
             XConstraintType::XSum(inner) => match inner.coeffs() {
                 None => {
                     if scope_contains_expressions(inner.scope()) {
-                        let scope: Vec<ExpressionTree> = to_expression_list(&inner.scope(), &inner.set());
-                        callback.on_constraint_sum_v4(&*scope, inner.operator(), inner.operand().clone());
+                        let scope: Vec<ExpressionTree> = to_expression_list(inner.scope(), inner.set());
+                        callback.on_constraint_sum_v4(&scope, inner.operator(), inner.operand().clone());
                     } else {
-                        let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
-                        callback.on_constraint_sum_v1(&*scope, inner.operator(), inner.operand().clone());
+                        let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
+                        callback.on_constraint_sum_v1(&scope, inner.operator(), inner.operand().clone());
                     }
                 }
                 Some(vals) => match vals.first() {
                     Some(XVarVal::IntVal(_)) => {
                         let tmp = to_int_list(vals);
                         if scope_contains_expressions(inner.scope()) {
-                            let scope: Vec<ExpressionTree> = to_expression_list(&inner.scope(), &inner.set());
+                            let scope: Vec<ExpressionTree> = to_expression_list(inner.scope(), inner.set());
                             if tmp.len() != scope.len() {
                                 panic!("In constraint sum: scope and coefs must have the same size");
                             }
-                            callback.on_constraint_sum_v5(&*scope, &*tmp, inner.operator(), inner.operand().clone());
+                            callback.on_constraint_sum_v5(&scope, &tmp, inner.operator(), inner.operand().clone());
                         } else {
-                            let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
+                            let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
                             if tmp.len() != scope.len() {
                                 panic!("In constraint sum: scope and coefs must have the same size");
                             }
-                            callback.on_constraint_sum_v2(&*scope, &*tmp, inner.operator(), inner.operand().clone());
+                            callback.on_constraint_sum_v2(&scope, &tmp, inner.operator(), inner.operand().clone());
                         }
                     }
                     Some(XVarVal::IntVar(_)) => {
-                        let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
-                        let coefs: Vec<String> = to_var_list(vals, &inner.set());
+                        let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
+                        let coefs: Vec<String> = to_var_list(vals, inner.set());
                         if coefs.len() != scope.len() {
                             panic!("In constraint sum: scope and coefs must have the same size");
                         }
-                        callback.on_constraint_sum_v3(&*scope, &*coefs, inner.operator(), inner.operand().clone());
+                        callback.on_constraint_sum_v3(&scope, &coefs, inner.operator(), inner.operand().clone());
                     }
                     Some(_) => panic!("Unexpected variant in coeffs"),
                     None => panic!("coeffs is empty"),
@@ -269,19 +264,19 @@ impl XcspRunner {
             // Ordered constraints
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XOrdered(inner) => {
-                let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
+                let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
                 match inner.lengths() {
                     Some(val) => {
                         if is_int_list(val) {
                             let tmp = to_int_list(val);
-                            callback.on_constraint_ordered_v2(&*scope, &*tmp, *inner.operator());
+                            callback.on_constraint_ordered_v2(&scope, &tmp, *inner.operator());
                         } else {
-                            let tmp: Vec<String> = to_var_list(val, &inner.set());
-                            callback.on_constraint_ordered_v3(&*scope, &*tmp, *inner.operator());
+                            let tmp: Vec<String> = to_var_list(val, inner.set());
+                            callback.on_constraint_ordered_v3(&scope, &tmp, *inner.operator());
                         }
                     }
                     None => {
-                        callback.on_constraint_ordered_v1(&*scope, *inner.operator());
+                        callback.on_constraint_ordered_v1(&scope, *inner.operator());
                     }
                 }
             }
@@ -306,65 +301,65 @@ impl XcspRunner {
             // Regular Constraint
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XRegular(inner) => {
-                let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
-                callback.on_constraint_regular(&*scope, inner.start().parse()?, inner.finals(), inner.transitions());
+                let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
+                callback.on_constraint_regular(&scope, inner.start().parse()?, inner.finals(), inner.transitions());
             }
 
             //---------------------------------------------------------------------------------------------------
             // MDD Constraint
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XMdd(inner) => {
-                let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
-                callback.on_constraint_mdd(&*scope, inner.transitions());
+                let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
+                callback.on_constraint_mdd(&scope, inner.transitions());
             }
 
             //---------------------------------------------------------------------------------------------------
             // Instantiation constraint
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XInstantiation(inner) => {
-                let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
+                let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
                 if scope.len() != inner.values().len() {
                     panic!("In instantiation constraint: list and values must have same size");
                 }
                 let values = to_int_list(inner.values());
-                callback.on_constraint_instantiation(&*scope, &*values)
+                callback.on_constraint_instantiation(&scope, &values)
             }
             //---------------------------------------------------------------------------------------------------
             // Extremum Constraint
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XMaximum(inner) => {
                 if scope_contains_expressions(inner.scope()) {
-                    let scope: Vec<ExpressionTree> = to_expression_list(&inner.scope(), &inner.set());
-                    callback.on_constraint_maximum_v2(&*scope, inner.operator(), inner.operand().clone());
+                    let scope: Vec<ExpressionTree> = to_expression_list(inner.scope(), inner.set());
+                    callback.on_constraint_maximum_v2(&scope, inner.operator(), inner.operand().clone());
                 } else {
-                    let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
-                    callback.on_constraint_maximum_v1(&*scope, inner.operator(), inner.operand().clone());
+                    let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
+                    callback.on_constraint_maximum_v1(&scope, inner.operator(), inner.operand().clone());
                 }
             }
             XConstraintType::XMinimum(inner) => {
                 if scope_contains_expressions(inner.scope()) {
-                    let scope: Vec<ExpressionTree> = to_expression_list(&inner.scope(), &inner.set());
-                    callback.on_constraint_minimum_v2(&*scope, inner.operator(), inner.operand().clone());
+                    let scope: Vec<ExpressionTree> = to_expression_list(inner.scope(), inner.set());
+                    callback.on_constraint_minimum_v2(&scope, inner.operator(), inner.operand().clone());
                 } else {
-                    let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
-                    callback.on_constraint_minimum_v1(&*scope, inner.operator(), inner.operand().clone());
+                    let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
+                    callback.on_constraint_minimum_v1(&scope, inner.operator(), inner.operand().clone());
                 }
             }
 
             XConstraintType::XMinimumArg(inner) => {
                 if scope_contains_expressions(inner.scope()) {
-                    let scope: Vec<ExpressionTree> = to_expression_list(&inner.scope(), &inner.set());
+                    let scope: Vec<ExpressionTree> = to_expression_list(inner.scope(), inner.set());
                     callback.on_constraint_minimum_arg_v2(
-                        &*scope,
+                        &scope,
                         inner.start_index(),
                         inner.rank().parse()?,
                         inner.operator(),
                         inner.operand().clone(),
                     );
                 } else {
-                    let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
+                    let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
                     callback.on_constraint_minimum_arg_v1(
-                        &*scope,
+                        &scope,
                         inner.start_index(),
                         inner.rank().parse()?,
                         inner.operator(),
@@ -375,18 +370,18 @@ impl XcspRunner {
 
             XConstraintType::XMaximumArg(inner) => {
                 if scope_contains_expressions(inner.scope()) {
-                    let scope: Vec<ExpressionTree> = to_expression_list(&inner.scope(), &inner.set());
+                    let scope: Vec<ExpressionTree> = to_expression_list(inner.scope(), inner.set());
                     callback.on_constraint_maximum_arg_v2(
-                        &*scope,
+                        &scope,
                         inner.start_index(),
                         inner.rank().parse()?,
                         inner.operator(),
                         inner.operand().clone(),
                     );
                 } else {
-                    let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
+                    let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
                     callback.on_constraint_maximum_arg_v1(
-                        &*scope,
+                        &scope,
                         inner.start_index(),
                         inner.rank().parse()?,
                         inner.operator(),
@@ -404,22 +399,22 @@ impl XcspRunner {
                     let values = to_int_list(inner.values());
                     if scope_contains_expressions(inner.scope()) {
                         // scope is expressions
-                        let scope: Vec<ExpressionTree> = to_expression_list(&inner.scope(), &inner.set());
-                        callback.on_constraint_count_v1(&*scope, &*values, inner.operator(), inner.operand().clone());
+                        let scope: Vec<ExpressionTree> = to_expression_list(inner.scope(), inner.set());
+                        callback.on_constraint_count_v1(&scope, &values, inner.operator(), inner.operand().clone());
                     } else {
-                        let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
-                        callback.on_constraint_count_v2(&*scope, &*values, inner.operator(), inner.operand().clone());
+                        let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
+                        callback.on_constraint_count_v2(&scope, &values, inner.operator(), inner.operand().clone());
                     }
                 }
                 Some(XVarVal::IntVar(_)) => {
-                    let values: Vec<String> = to_var_list(inner.values(), &inner.set());
+                    let values: Vec<String> = to_var_list(inner.values(), inner.set());
                     if scope_contains_expressions(inner.scope()) {
                         // scope is expressions
-                        let scope: Vec<ExpressionTree> = to_expression_list(&inner.scope(), &inner.set());
-                        callback.on_constraint_count_v3(&*scope, &*values, inner.operator(), inner.operand().clone());
+                        let scope: Vec<ExpressionTree> = to_expression_list(inner.scope(), inner.set());
+                        callback.on_constraint_count_v3(&scope, &values, inner.operator(), inner.operand().clone());
                     } else {
-                        let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
-                        callback.on_constraint_count_v4(&*scope, &*values, inner.operator(), inner.operand().clone());
+                        let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
+                        callback.on_constraint_count_v4(&scope, &values, inner.operator(), inner.operand().clone());
                     }
                 }
                 Some(_) => panic!("Unexpected variant in coeffs"),
@@ -431,45 +426,45 @@ impl XcspRunner {
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XNValues(inner) => {
                 if scope_contains_expressions(inner.scope()) {
-                    let scope: Vec<ExpressionTree> = to_expression_list(&inner.scope(), &inner.set());
-                    callback.on_constraint_nvalues_v3(&*scope, inner.operator(), inner.operand().clone())
+                    let scope: Vec<ExpressionTree> = to_expression_list(inner.scope(), inner.set());
+                    callback.on_constraint_nvalues_v3(&scope, inner.operator(), inner.operand().clone())
                 } else {
-                    let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
+                    let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
                     match inner.except() {
-                        None => callback.on_constraint_nvalues_v1(&*scope, inner.operator(), inner.operand().clone()),
+                        None => callback.on_constraint_nvalues_v1(&scope, inner.operator(), inner.operand().clone()),
                         Some(vals) => {
                             let tmp = to_int_list(vals);
-                            callback.on_constraint_nvalues_v2(&*scope, &*tmp, inner.operator(), inner.operand().clone())
+                            callback.on_constraint_nvalues_v2(&scope, &tmp, inner.operator(), inner.operand().clone())
                         }
                     }
                 }
             }
             XConstraintType::XCardinality(inner) => {
-                let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
+                let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
                 if is_int_list(inner.values()) && is_int_list(inner.occurs()) {
                     let values = to_int_list(inner.values());
                     let occurs = to_int_list(inner.occurs());
-                    callback.on_constraint_cardinality_v1(&*scope, &*values, &*occurs, inner.closed())
+                    callback.on_constraint_cardinality_v1(&scope, &values, &occurs, inner.closed())
                 } else if is_int_list(inner.values()) && is_var_list(inner.occurs()) {
                     let values = to_int_list(inner.values());
                     let occurs = to_var_list(inner.occurs(), inner.set());
-                    callback.on_constraint_cardinality_v2(&*scope, &*values, &*occurs, inner.closed())
+                    callback.on_constraint_cardinality_v2(&scope, &values, &occurs, inner.closed())
                 } else if is_int_list(inner.values()) && is_interval_list(inner.occurs()) {
                     let values = to_int_list(inner.values());
                     let occurs = to_interval_list(inner.occurs());
-                    callback.on_constraint_cardinality_v3(&*scope, &*values, &*occurs, inner.closed())
+                    callback.on_constraint_cardinality_v3(&scope, &values, &occurs, inner.closed())
                 } else if is_var_list(inner.values()) && is_int_list(inner.occurs()) {
                     let values = to_var_list(inner.values(), inner.set());
                     let occurs = to_int_list(inner.occurs());
-                    callback.on_constraint_cardinality_v4(&*scope, &*values, &*occurs, inner.closed())
+                    callback.on_constraint_cardinality_v4(&scope, &values, &occurs, inner.closed())
                 } else if is_var_list(inner.values()) && is_var_list(inner.occurs()) {
                     let values = to_var_list(inner.values(), inner.set());
                     let occurs = to_var_list(inner.occurs(), inner.set());
-                    callback.on_constraint_cardinality_v5(&*scope, &*values, &*occurs, inner.closed())
+                    callback.on_constraint_cardinality_v5(&scope, &values, &occurs, inner.closed())
                 } else if is_var_list(inner.values()) && is_interval_list(inner.occurs()) {
                     let values = to_var_list(inner.values(), inner.set());
                     let occurs = to_interval_list(inner.occurs());
-                    callback.on_constraint_cardinality_v6(&*scope, &*values, &*occurs, inner.closed())
+                    callback.on_constraint_cardinality_v6(&scope, &values, &occurs, inner.closed())
                 } else {
                     panic!("Unexpected variant for cardinality constraint");
                 }
@@ -478,15 +473,15 @@ impl XcspRunner {
             // Precedence Constraint
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XPrecedence(inner) => {
-                let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
+                let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
 
                 match inner.values() {
                     None => {
-                        callback.on_constraint_precedence_v1(&*scope, inner.covered());
+                        callback.on_constraint_precedence_v1(&scope, inner.covered());
                     }
                     Some(vals) => {
                         let values = to_int_list(vals);
-                        callback.on_constraint_precedence_v2(&*scope, &*values, inner.covered());
+                        callback.on_constraint_precedence_v2(&scope, &values, inner.covered());
                     }
                 }
             }
@@ -496,20 +491,20 @@ impl XcspRunner {
             XConstraintType::XClause(inner) => {
                 let pos = to_var_list(inner.positive_literals(), inner.set());
                 let neg = to_var_list(inner.negative_literals(), inner.set());
-                callback.on_constraint_clause(&*pos, &*neg);
+                callback.on_constraint_clause(&pos, &neg);
             }
             //---------------------------------------------------------------------------------------------------
             // Flow Constraint
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XFlow(inner) => {
-                let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
+                let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
                 let balances = to_int_list(inner.balances());
                 let weights = to_int_list(inner.weights());
 
                 callback.on_constraint_flow(
-                    &*scope,
-                    &*balances,
-                    &*weights,
+                    &scope,
+                    &balances,
+                    &weights,
                     inner.arcs(),
                     inner.operator(),
                     inner.operand().clone(),
@@ -519,15 +514,15 @@ impl XcspRunner {
             // Knapsack Constraint
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XKnapsack(inner) => {
-                let scope = to_var_list(&inner.scope(), &inner.set());
-                let profits = to_int_list(&inner.profits());
-                let weights = to_int_list(&inner.weights());
+                let scope = to_var_list(inner.scope(), inner.set());
+                let profits = to_int_list(inner.profits());
+                let weights = to_int_list(inner.weights());
                 callback.on_constraint_knapsack(
-                    &*scope,
-                    &*weights,
+                    &scope,
+                    &weights,
                     inner.weight_operator(),
                     inner.weight_operand().clone(),
-                    &*profits,
+                    &profits,
                     inner.profit_operator(),
                     inner.profit_operand().clone(),
                 );
@@ -536,31 +531,31 @@ impl XcspRunner {
             // BinPacking Constraint
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XBinpacking(inner) => {
-                let scope = to_var_list(&inner.scope(), &inner.set());
-                let sizes = to_int_list(&inner.sizes());
+                let scope = to_var_list(inner.scope(), inner.set());
+                let sizes = to_int_list(inner.sizes());
                 match inner.operand() {
                     None => {
-                        if inner.limits().len() > 0 && is_int_list(inner.limits()) {
+                        if !inner.limits().is_empty() && is_int_list(inner.limits()) {
                             let limits = to_int_list(inner.limits());
-                            callback.on_constraint_bin_packing_v2(&*scope, &*sizes, &*limits);
+                            callback.on_constraint_bin_packing_v2(&scope, &sizes, &limits);
                         }
-                        if inner.limits().len() > 0 && is_var_list(inner.limits()) {
+                        if !inner.limits().is_empty() && is_var_list(inner.limits()) {
                             let limits = to_var_list(inner.limits(), inner.set());
-                            callback.on_constraint_bin_packing_v3(&*scope, &*sizes, &*limits);
+                            callback.on_constraint_bin_packing_v3(&scope, &sizes, &limits);
                         }
-                        if inner.loads().len() > 0 && is_int_list(inner.loads()) {
+                        if !inner.loads().is_empty() && is_int_list(inner.loads()) {
                             let loads = to_int_list(inner.loads());
-                            callback.on_constraint_bin_packing_v4(&*scope, &*sizes, &*loads);
+                            callback.on_constraint_bin_packing_v4(&scope, &sizes, &loads);
                         }
-                        if inner.loads().len() > 0 && is_var_list(inner.loads()) {
+                        if !inner.loads().is_empty() && is_var_list(inner.loads()) {
                             let loads = to_var_list(inner.loads(), inner.set());
-                            callback.on_constraint_bin_packing_v5(&*scope, &*sizes, &*loads);
+                            callback.on_constraint_bin_packing_v5(&scope, &sizes, &loads);
                         }
                     }
                     Some(operand) => match inner.operator() {
                         None => {}
                         Some(o) => {
-                            callback.on_constraint_bin_packing_v1(&*scope, &*sizes, *o, operand.clone());
+                            callback.on_constraint_bin_packing_v1(&scope, &sizes, *o, operand.clone());
                         }
                     },
                 }
@@ -570,17 +565,17 @@ impl XcspRunner {
             // Channel Constraint
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XChannel(inner) => {
-                let list1: Vec<String> = to_var_list(&inner.list1(), &inner.set());
+                let list1: Vec<String> = to_var_list(inner.list1(), inner.set());
                 match inner.value() {
                     None => {
-                        if inner.list2().len() == 0 {
-                            callback.on_constraint_channel_v1(&*list1, inner.start_index1())
+                        if inner.list2().is_empty() {
+                            callback.on_constraint_channel_v1(&list1, inner.start_index1())
                         } else {
-                            let list2 = to_var_list(&inner.list2(), &inner.set());
+                            let list2 = to_var_list(inner.list2(), inner.set());
                             callback.on_constraint_channel_v2(
-                                &*list1,
+                                &list1,
                                 inner.start_index1(),
-                                &*list2,
+                                &list2,
                                 inner.start_index2(),
                             );
                         }
@@ -588,7 +583,7 @@ impl XcspRunner {
                     Some(value) => {
                         match value {
                             XVarVal::IntVar(v) => {
-                                callback.on_constraint_channel_v3(&*list1, inner.start_index1(), v.clone())
+                                callback.on_constraint_channel_v3(&list1, inner.start_index1(), v.clone())
                             }
                             _ => panic!("Expected value in channel to be var"),
                         };
@@ -606,9 +601,9 @@ impl XcspRunner {
                         let lengths = to_int_list(inner.lengths());
                         let heights = to_int_list(inner.heights());
                         callback.on_constraint_cumulative_v1(
-                            &*tmp,
-                            &*lengths,
-                            &*heights,
+                            &tmp,
+                            &lengths,
+                            &heights,
                             *inner.operator(),
                             inner.operand().clone(),
                         )
@@ -617,9 +612,9 @@ impl XcspRunner {
                         let lengths = to_int_list(inner.lengths());
                         let heights = to_var_list(inner.heights(), inner.set());
                         callback.on_constraint_cumulative_v2(
-                            &*tmp,
-                            &*lengths,
-                            &*heights,
+                            &tmp,
+                            &lengths,
+                            &heights,
                             *inner.operator(),
                             inner.operand().clone(),
                         )
@@ -628,9 +623,9 @@ impl XcspRunner {
                         let lengths = to_var_list(inner.lengths(), inner.set());
                         let heights = to_int_list(inner.heights());
                         callback.on_constraint_cumulative_v3(
-                            &*tmp,
-                            &*lengths,
-                            &*heights,
+                            &tmp,
+                            &lengths,
+                            &heights,
                             *inner.operator(),
                             inner.operand().clone(),
                         )
@@ -639,9 +634,9 @@ impl XcspRunner {
                         let lengths = to_var_list(inner.lengths(), inner.set());
                         let heights = to_var_list(inner.heights(), inner.set());
                         callback.on_constraint_cumulative_v4(
-                            &*tmp,
-                            &*lengths,
-                            &*heights,
+                            &tmp,
+                            &lengths,
+                            &heights,
                             *inner.operator(),
                             inner.operand().clone(),
                         )
@@ -656,10 +651,10 @@ impl XcspRunner {
                         let heights = to_int_list(inner.heights());
                         let to_ends = to_var_list(ends, inner.set());
                         callback.on_constraint_cumulative_v5(
-                            &*tmp,
-                            &*lengths,
-                            &*heights,
-                            &*to_ends,
+                            &tmp,
+                            &lengths,
+                            &heights,
+                            &to_ends,
                             *inner.operator(),
                             inner.operand().clone(),
                         )
@@ -669,10 +664,10 @@ impl XcspRunner {
                         let heights = to_var_list(inner.heights(), inner.set());
                         let to_ends = to_var_list(ends, inner.set());
                         callback.on_constraint_cumulative_v6(
-                            &*tmp,
-                            &*lengths,
-                            &*heights,
-                            &*to_ends,
+                            &tmp,
+                            &lengths,
+                            &heights,
+                            &to_ends,
                             *inner.operator(),
                             inner.operand().clone(),
                         )
@@ -682,10 +677,10 @@ impl XcspRunner {
                         let heights = to_int_list(inner.heights());
                         let to_ends = to_var_list(ends, inner.set());
                         callback.on_constraint_cumulative_v7(
-                            &*tmp,
-                            &*lengths,
-                            &*heights,
-                            &*to_ends,
+                            &tmp,
+                            &lengths,
+                            &heights,
+                            &to_ends,
                             *inner.operator(),
                             inner.operand().clone(),
                         )
@@ -695,10 +690,10 @@ impl XcspRunner {
                         let heights = to_var_list(inner.heights(), inner.set());
                         let to_ends = to_var_list(ends, inner.set());
                         callback.on_constraint_cumulative_v8(
-                            &*tmp,
-                            &*lengths,
-                            &*heights,
-                            &*to_ends,
+                            &tmp,
+                            &lengths,
+                            &heights,
+                            &to_ends,
                             *inner.operator(),
                             inner.operand().clone(),
                         )
@@ -717,13 +712,13 @@ impl XcspRunner {
                         if let Some(value) = inner.value() {
                             match value {
                                 XVarVal::IntVal(v) => callback.on_constraint_element_v4(
-                                    &*scope,
+                                    &scope,
                                     inner.start_index(),
                                     index.to_string(),
                                     *v,
                                 ),
                                 XVarVal::IntVar(v) => callback.on_constraint_element_v3(
-                                    &*scope,
+                                    &scope,
                                     inner.start_index(),
                                     index.to_string(),
                                     v.clone(),
@@ -738,7 +733,7 @@ impl XcspRunner {
                                 .expect("Missing condition for element constraint");
 
                             callback.on_constraint_element_v5(
-                                &*scope,
+                                &scope,
                                 inner.start_index(),
                                 index.to_string(),
                                 operator,
@@ -750,8 +745,8 @@ impl XcspRunner {
                             panic!("Wanted a value or an index in element constraint")
                         };
                         match value {
-                            XVarVal::IntVal(v) => callback.on_constraint_element_v1(&*scope, *v),
-                            XVarVal::IntVar(v) => callback.on_constraint_element_v2(&*scope, v.clone()),
+                            XVarVal::IntVal(v) => callback.on_constraint_element_v1(&scope, *v),
+                            XVarVal::IntVar(v) => callback.on_constraint_element_v2(&scope, v.clone()),
                             _ => panic!("Unexpected value for element constraint"),
                         }
                     }
@@ -766,7 +761,7 @@ impl XcspRunner {
                                 .zip(*inner.operator())
                                 .expect("Missing condition for element constraint");
                             callback.on_constraint_element_v8(
-                                &*scope,
+                                &scope,
                                 inner.start_index(),
                                 index.to_string(),
                                 operator,
@@ -775,10 +770,10 @@ impl XcspRunner {
                         }
                         Some(value) => match value {
                             XVarVal::IntVal(v) => {
-                                callback.on_constraint_element_v7(&*scope, inner.start_index(), index.to_string(), *v)
+                                callback.on_constraint_element_v7(&scope, inner.start_index(), index.to_string(), *v)
                             }
                             XVarVal::IntVar(v) => callback.on_constraint_element_v6(
-                                &*scope,
+                                &scope,
                                 inner.start_index(),
                                 index.to_string(),
                                 v.clone(),
@@ -792,7 +787,7 @@ impl XcspRunner {
             // Element Matrix Constraint
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XElementMatrix(inner) => {
-                if is_var_list(&*inner.matrix()[0]) {
+                if is_var_list(&inner.matrix()[0]) {
                     let matrix: Vec<_> = inner.matrix().iter().map(|e| to_var_list(e, inner.set())).collect();
                     if let Some(value) = inner.value() {
                         match value {
@@ -831,7 +826,7 @@ impl XcspRunner {
                         )
                     }
                 }
-                if is_int_list(&*inner.matrix()[0]) {
+                if is_int_list(&inner.matrix()[0]) {
                     let matrix: Vec<_> = inner.matrix().iter().map(|e| to_int_list(e)).collect();
 
                     match inner.value() {
@@ -877,15 +872,15 @@ impl XcspRunner {
             // NoOverlap Constraint
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XNoOverlap(inner) => {
-                let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
+                let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
                 match inner.lengths().first() {
                     Some(XVarVal::IntVal(_)) => {
                         let tmp = to_int_list(inner.lengths());
-                        callback.on_constraint_no_overlap_v1(&*scope, &*tmp, inner.zero_ignored())
+                        callback.on_constraint_no_overlap_v1(&scope, &tmp, inner.zero_ignored())
                     }
                     Some(XVarVal::IntVar(_)) => {
-                        let tmp = to_var_list(&inner.lengths(), inner.set());
-                        callback.on_constraint_no_overlap_v2(&*scope, &*tmp, inner.zero_ignored())
+                        let tmp = to_var_list(inner.lengths(), inner.set());
+                        callback.on_constraint_no_overlap_v2(&scope, &tmp, inner.zero_ignored())
                     }
                     _ => {
                         panic!("Unexpected variant for nooverlap constraint");
@@ -928,7 +923,7 @@ impl XcspRunner {
             // Element Circuit
             //---------------------------------------------------------------------------------------------------
             XConstraintType::XCircuit(inner) => {
-                let scope: Vec<String> = to_var_list(&inner.scope(), &inner.set());
+                let scope: Vec<String> = to_var_list(inner.scope(), inner.set());
 
                 match inner.size() {
                     None => {
@@ -971,43 +966,43 @@ impl XcspRunner {
                 }
             },
             XObjectiveElement(o) => {
-                if o.coeffs().is_empty() == false && scope_contains_expressions(o.scope()) && is_var_list(o.coeffs()) {
+                if !o.coeffs().is_empty() && scope_contains_expressions(o.scope()) && is_var_list(o.coeffs()) {
                     let sc = to_expression_list(o.scope(), o.set());
                     let co = to_var_list(o.coeffs(), o.set());
                     if o.is_maximize() {
-                        callback.on_maximize_v4(o.operator().clone(), &*sc, &*co);
+                        callback.on_maximize_v4(o.operator().clone(), &sc, &co);
                     } else {
-                        callback.on_minimize_v4(o.operator().clone(), &*sc, &*co);
+                        callback.on_minimize_v4(o.operator().clone(), &sc, &co);
                     }
                     return;
                 }
-                if o.coeffs().is_empty() == false && scope_contains_expressions(o.scope()) && is_int_list(o.coeffs()) {
+                if !o.coeffs().is_empty() && scope_contains_expressions(o.scope()) && is_int_list(o.coeffs()) {
                     let sc = to_expression_list(o.scope(), o.set());
                     let co = to_int_list(o.coeffs());
                     if o.is_maximize() {
-                        callback.on_maximize_v3(o.operator().clone(), &*sc, &*co);
+                        callback.on_maximize_v3(o.operator().clone(), &sc, &co);
                     } else {
-                        callback.on_minimize_v3(o.operator().clone(), &*sc, &*co);
+                        callback.on_minimize_v3(o.operator().clone(), &sc, &co);
                     }
                     return;
                 }
-                if o.coeffs().is_empty() == false && is_var_list(o.scope()) && is_int_list(o.coeffs()) {
+                if !o.coeffs().is_empty() && is_var_list(o.scope()) && is_int_list(o.coeffs()) {
                     let sc = to_var_list(o.scope(), o.set());
                     let co = to_int_list(o.coeffs());
                     if o.is_maximize() {
-                        callback.on_maximize_v1(o.operator().clone(), &*sc, &*co);
+                        callback.on_maximize_v1(o.operator().clone(), &sc, &co);
                     } else {
-                        callback.on_minimize_v1(o.operator().clone(), &*sc, &*co);
+                        callback.on_minimize_v1(o.operator().clone(), &sc, &co);
                     }
                     return;
                 }
-                if o.coeffs().is_empty() == false && is_var_list(o.scope()) && is_var_list(o.coeffs()) {
+                if !o.coeffs().is_empty() && is_var_list(o.scope()) && is_var_list(o.coeffs()) {
                     let sc = to_var_list(o.scope(), o.set());
                     let co = to_var_list(o.coeffs(), o.set());
                     if o.is_maximize() {
-                        callback.on_maximize_v2(o.operator().clone(), &*sc, &*co);
+                        callback.on_maximize_v2(o.operator().clone(), &sc, &co);
                     } else {
-                        callback.on_minimize_v2(o.operator().clone(), &*sc, &*co);
+                        callback.on_minimize_v2(o.operator().clone(), &sc, &co);
                     }
                     return;
                 }
@@ -1017,18 +1012,18 @@ impl XcspRunner {
                 if o.coeffs().is_empty() && scope_contains_expressions(o.scope()) {
                     let sc = to_expression_list(o.scope(), o.set());
                     if o.is_maximize() {
-                        callback.on_maximize_v6(o.operator().clone(), &*sc);
+                        callback.on_maximize_v6(o.operator().clone(), &sc);
                     } else {
-                        callback.on_minimize_v6(o.operator().clone(), &*sc);
+                        callback.on_minimize_v6(o.operator().clone(), &sc);
                     }
                     return;
                 }
                 if o.coeffs().is_empty() && is_var_list(o.scope()) {
                     let sc = to_var_list(o.scope(), o.set());
                     if o.is_maximize() {
-                        callback.on_maximize_v5(o.operator().clone(), &*sc);
+                        callback.on_maximize_v5(o.operator().clone(), &sc);
                     } else {
-                        callback.on_minimize_v5(o.operator().clone(), &*sc);
+                        callback.on_minimize_v5(o.operator().clone(), &sc);
                     }
                     return;
                 }

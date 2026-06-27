@@ -36,10 +36,13 @@ pub mod xcsp3_xml {
         #[serde(rename = "@as", default)]
         pub r#as: String,
         #[serde(rename = "@type", default)]
+        #[allow(dead_code)]
         pub type_: String,
         #[serde(rename = "@startIndex", default)]
+        #[allow(dead_code)]
         pub start_index: String,
         #[serde(rename = "@note", default)]
+        #[allow(dead_code)]
         pub note: String,
         #[serde(rename = "@size", default)]
         pub size: String,

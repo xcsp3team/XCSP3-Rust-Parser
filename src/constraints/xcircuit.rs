@@ -46,16 +46,15 @@ pub mod xcsp3_core {
     impl XConstraintUnfold for XCircuit<'_> {
         fn extract_parameters(&mut self, arg: &[XVarVal]) {
             let tmp = self.max_args_used();
-            self.scope = inject_parameters_in_list(&*self.scope, arg, tmp);
+            self.scope = inject_parameters_in_list(&self.scope, arg, tmp);
             if let Some(size) = &mut self.size {
                 self.size = Option::from(inject_parameters_in_var_val(size.clone(), arg));
             }
         }
         fn max_args_used(&self) -> i32 {
             if let Some(size) = &mut self.size.clone() {
-                let mut s = Vec::new();
-                s.push(size.clone());
-                max(max_arg_in_list(&*s), max_arg_in_list(&*self.scope))
+                let s = vec![size.clone()];
+                max(max_arg_in_list(&s), max_arg_in_list(&self.scope))
             } else {
                 -1
             }
@@ -63,11 +62,7 @@ pub mod xcsp3_core {
     }
 
     impl<'a> XCircuit<'a> {
-        pub fn from_str_vec(
-            scope_vec_str: Vec<XVarVal>,
-            size: Option<XVarVal>,
-            set: &'a XVariableSet,
-        ) -> Self {
+        pub fn from_str_vec(scope_vec_str: Vec<XVarVal>, size: Option<XVarVal>, set: &'a XVariableSet) -> Self {
             XCircuit::new(scope_vec_str, size, set)
         }
 

@@ -53,7 +53,7 @@ pub mod xcsp3_core {
             self.operand = inject_parameters_in_operand(&self.operand, arg);
         }
         fn max_args_used(&self) -> i32 {
-            max(arg_in_operand(&self.operand), max_arg_in_list(&*self.scope))
+            max(arg_in_operand(&self.operand), max_arg_in_list(&self.scope))
         }
     }
 

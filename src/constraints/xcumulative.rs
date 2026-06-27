@@ -65,9 +65,9 @@ pub mod xcsp3_core {
         }
 
         fn max_args_used(&self) -> i32 {
-            let mut tmp = max(arg_in_operand(&self.operand), max_arg_in_list(&*self.scope));
-            tmp = max(tmp, max_arg_in_list(&*self.heights));
-            tmp = max(tmp, max_arg_in_list(&*self.heights));
+            let mut tmp = max(arg_in_operand(&self.operand), max_arg_in_list(&self.scope));
+            tmp = max(tmp, max_arg_in_list(&self.heights));
+            tmp = max(tmp, max_arg_in_list(&self.heights));
             match self.ends.as_deref() {
                 Some(v) => max(tmp, max_arg_in_list(v)),
                 None => tmp,

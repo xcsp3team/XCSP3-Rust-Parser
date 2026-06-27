@@ -53,7 +53,7 @@ pub mod xcsp3_core {
             }
         }
         fn max_args_used(&self) -> i32 {
-            let tmp = max_arg_in_list(&*self.scope);
+            let tmp = max_arg_in_list(&self.scope);
             match self.lengths.as_deref() {
                 Some(v) => max(tmp, max_arg_in_list(v)),
                 None => tmp,

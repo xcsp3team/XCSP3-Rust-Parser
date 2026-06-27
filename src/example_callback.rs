@@ -40,6 +40,12 @@ pub struct PrintingSolver {
     pub nb_constraints: usize,
 }
 
+impl Default for PrintingSolver {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl PrintingSolver {
     pub fn new() -> Self {
         Self { nb_variables: 0, nb_constraints: 0 }

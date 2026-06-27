@@ -46,18 +46,18 @@ pub mod xcsp3_core {
     impl XConstraintUnfold for XCardinality<'_> {
         fn extract_parameters(&mut self, arg: &[XVarVal]) {
             let tmp = self.max_args_used();
-            self.scope = inject_parameters_in_list(&*self.scope, arg, tmp);
-            self.values = inject_parameters_in_list(&*self.values, arg, tmp);
-            self.occurs = inject_parameters_in_list(&*self.occurs, arg, tmp);
+            self.scope = inject_parameters_in_list(&self.scope, arg, tmp);
+            self.values = inject_parameters_in_list(&self.values, arg, tmp);
+            self.occurs = inject_parameters_in_list(&self.occurs, arg, tmp);
         }
 
         fn max_args_used(&self) -> i32 {
             max(
                 max(
-                    max_arg_in_list(&*self.values),
-                    max_arg_in_list(&*self.scope),
+                    max_arg_in_list(&self.values),
+                    max_arg_in_list(&self.scope),
                 ),
-                max_arg_in_list(&*self.occurs),
+                max_arg_in_list(&self.occurs),
             )
         }
     }

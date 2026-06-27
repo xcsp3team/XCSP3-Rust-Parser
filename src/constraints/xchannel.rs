@@ -48,19 +48,18 @@ pub mod xcsp3_core {
     impl XConstraintUnfold for XChannel<'_> {
         fn extract_parameters(&mut self, arg: &[XVarVal]) {
             let tmp = self.max_args_used();
-            self.list1 = inject_parameters_in_list(&*self.list1, arg, tmp);
-            self.list2 = inject_parameters_in_list(&*self.list2, arg, tmp);
+            self.list1 = inject_parameters_in_list(&self.list1, arg, tmp);
+            self.list2 = inject_parameters_in_list(&self.list2, arg, tmp);
             if let Some(value) = &mut self.value {
                 self.value = Option::from(inject_parameters_in_var_val(value.clone(), arg));
             }
         }
         fn max_args_used(&self) -> i32 {
-            let mut tmp = max(max_arg_in_list(&*self.list1), max_arg_in_list(&*self.list2));
+            let mut tmp = max(max_arg_in_list(&self.list1), max_arg_in_list(&self.list2));
 
             if let Some(value) = self.value.clone() {
-                let mut s = Vec::new();
-                s.push(value.clone());
-                tmp = max(max_arg_in_list(&*s), tmp);
+                let s = vec![value.clone()];
+                tmp = max(max_arg_in_list(&s), tmp);
             }
             tmp
         }
@@ -90,14 +89,7 @@ pub mod xcsp3_core {
             value: Option<XVarVal>,
             set: &'a XVariableSet,
         ) -> Self {
-            XChannel {
-                list1,
-                start_index1,
-                list2,
-                start_index2,
-                value,
-                set,
-            }
+            XChannel { list1, start_index1, list2, start_index2, value, set }
         }
 
         pub fn set(&self) -> &'a XVariableSet {

@@ -41,13 +41,13 @@ pub mod xcsp3_core {
 
     impl XConstraintUnfold for XIntention<'_> {
         fn extract_parameters(&mut self, arg: &[XVarVal]) {
-            for index in 0..arg.len() {
-                self.expression = self.expression.replace(&format!("%{}", index), arg[index].to_string().as_str());
+            for (index, item) in arg.iter().enumerate() {
+                self.expression = self.expression.replace(&format!("%{}", index), item.to_string().as_str());
             }
         }
         fn max_args_used(&self) -> i32 {
             let re = regex::Regex::new(r"%(\d+)").unwrap();
-            let tmp = re.captures_iter(&*self.expression).filter_map(|c| c[1].parse::<i32>().ok()).max();
+            let tmp = re.captures_iter(&self.expression).filter_map(|c| c[1].parse::<i32>().ok()).max();
             match tmp {
                 Some(v) => v,
                 None => panic!("Failed to arguments in expression {}", self.expression),
@@ -59,7 +59,7 @@ pub mod xcsp3_core {
             Self::new(expression.to_string(), set)
         }
         pub fn to_tree(&self) -> ExpressionTree {
-            ExpressionTree::from_string(&*self.expression)
+            ExpressionTree::from_string(&self.expression)
         }
         pub fn new(expression: String, set: &'a XVariableSet) -> Self {
             Self { expression, set }

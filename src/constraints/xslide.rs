@@ -87,7 +87,7 @@ pub mod xcsp3_core {
             self.set
         }
 
-        pub fn template(&self) -> &Box<XConstraintType<'a>> {
+        pub fn template(&self) -> &XConstraintType<'a> {
             &self.template
         }
 

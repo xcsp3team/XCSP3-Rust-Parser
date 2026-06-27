@@ -60,9 +60,9 @@ pub mod xcsp3_core {
         }
 
         fn max_args_used(&self) -> i32 {
-            let mut tmp = max(max_arg_in_list(&*self.sizes), max_arg_in_list(&*self.scope));
-            tmp = max(tmp, max_arg_in_list(&*self.limits));
-            tmp = max(tmp, max_arg_in_list(&*self.loads));
+            let mut tmp = max(max_arg_in_list(&self.sizes), max_arg_in_list(&self.scope));
+            tmp = max(tmp, max_arg_in_list(&self.limits));
+            tmp = max(tmp, max_arg_in_list(&self.loads));
             match self.operand.clone() {
                 Some(v) => max(tmp, arg_in_operand(&v)),
                 None => tmp,
@@ -83,7 +83,7 @@ pub mod xcsp3_core {
             let (operator, operand) = str_to_condition_option(condition);
             let limits = list_to_vec_var_val(limits);
             let loads = list_to_vec_var_val(loads);
-            if operator.is_none() && limits.len() == 0 && loads.len() == 0 {
+            if operator.is_none() && limits.is_empty() && loads.is_empty() {
                 panic!("binPacking requires a condition, limits, or loads,");
             }
             Self::new(scope, sizes, operator, operand, limits, loads, set)

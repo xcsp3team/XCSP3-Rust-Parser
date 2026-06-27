@@ -96,7 +96,7 @@ pub mod xcsp3_core {
             let all = get_all_variables_between_lower_and_upper(lower, upper);
             let mut result = vec![];
             for current in all {
-                result.push(size_to_string(id, &*current));
+                result.push(size_to_string(id, &current));
             }
             result
         }

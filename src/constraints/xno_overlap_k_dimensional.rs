@@ -113,7 +113,7 @@ pub mod xcsp3_core {
                         ret.push_str(", ");
                     }
                 }
-                ret.push_str(")");
+                ret.push(')');
             }
 
             ret.push_str("  lengths = ");
@@ -125,7 +125,7 @@ pub mod xcsp3_core {
                         ret.push_str(", ");
                     }
                 }
-                ret.push_str(")");
+                ret.push(')');
             }
 
             if let Some(n) = &self.zero_ignored {

@@ -80,7 +80,6 @@ pub trait XcspCallback {
      * Related to tag <group>
      * See http://xcsp.org/specifications/groups
      */
-
     fn begin_group(&mut self) {}
 
     /**
@@ -88,7 +87,6 @@ pub trait XcspCallback {
      * Related to tag <group>
      * See http://xcsp.org/specifications/groups
      */
-
     fn end_group(&mut self) {}
 
     /**
@@ -96,7 +94,6 @@ pub trait XcspCallback {
      * Related to tag <group>
      * See http://xcsp.org/specifications/groups
      */
-
     fn begin_slide(&mut self) {}
 
     /**
@@ -104,7 +101,6 @@ pub trait XcspCallback {
      * Related to tag <group>
      * See http://xcsp.org/specifications/groups
      */
-
     fn end_slide(&mut self) {}
 
     /**
@@ -112,7 +108,6 @@ pub trait XcspCallback {
      * Related to tag <objectives>
      * See http://xcsp.org/specifications/objectives
      */
-
     fn begin_objectives(&mut self) {}
 
     /**
@@ -589,7 +584,6 @@ pub trait XcspCallback {
      * @param operator the operator (Le,...)
      * @param operand the operand (int, var...)
      */
-
     fn on_constraint_maximum_v1(&mut self, _list: &[String], _operator: Operator, _operand: Operand) {
         println!("c Maximum Variant 1 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -609,7 +603,6 @@ pub trait XcspCallback {
      * @param operator the operator (Le,...)
      * @param operand the operand (int, var...)
      */
-
     fn on_constraint_maximum_v2(&mut self, _list: &[ExpressionTree], _operator: Operator, _operand: Operand) {
         println!("c Maximum Variant 1 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -629,7 +622,6 @@ pub trait XcspCallback {
      * @param operator the operator (Le,...)
      * @param operand the operand (int, var...)
      */
-
     fn on_constraint_minimum_v1(&mut self, _list: &[String], _operator: Operator, _operand: Operand) {
         println!("c Minimum Variant 1 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -649,7 +641,6 @@ pub trait XcspCallback {
      * @param operator the operator (Le,...)
      * @param operand the operand (int, var...)
      */
-
     fn on_constraint_minimum_arg_v2(
         &mut self,
         _list: &[ExpressionTree],
@@ -676,7 +667,6 @@ pub trait XcspCallback {
      * @param operator the operator (Le,...)
      * @param operand the operand (int, var...)
      */
-
     fn on_constraint_minimum_arg_v1(
         &mut self,
         _list: &[String],
@@ -703,7 +693,6 @@ pub trait XcspCallback {
      * @param operator the operator (Le,...)
      * @param operand the operand (int, var...)
      */
-
     fn on_constraint_minimum_v2(&mut self, _list: &[ExpressionTree], _operator: Operator, _operand: Operand) {
         println!("c Minimum Variant 2 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -723,7 +712,6 @@ pub trait XcspCallback {
      * @param operator the operator (Le,...)
      * @param operand the operand (int, var...)
      */
-
     fn on_constraint_maximum_arg_v2(
         &mut self,
         _list: &[ExpressionTree],
@@ -750,7 +738,6 @@ pub trait XcspCallback {
      * @param operator the operator (Le,...)
      * @param operand the operand (int, var...)
      */
-
     fn on_constraint_maximum_arg_v1(
         &mut self,
         _list: &[String],
@@ -1041,7 +1028,6 @@ pub trait XcspCallback {
      * @param occurs the number of occurences (here intervals)
      * @param closed is the constraint is closed
      */
-
     fn on_constraint_cardinality_v6(
         &mut self,
         _list: &[String],
@@ -1129,7 +1115,6 @@ pub trait XcspCallback {
      * @param heights the vector of heights (here ints)
      * @param xc the condition (see XCondition)
      */
-
     fn on_constraint_cumulative_v3(
         &mut self,
         _origins: &[String],
@@ -1225,7 +1210,6 @@ pub trait XcspCallback {
      * @param ends the vector of ends (here variables)
      * @param xc the condition (see XCondition)
      */
-
     fn on_constraint_cumulative_v6(
         &mut self,
         _origins: &[String],
@@ -1258,7 +1242,6 @@ pub trait XcspCallback {
      * @param ends the vector of ends (here variables)
      * @param xc the condition (see XCondition)
      */
-
     fn on_constraint_cumulative_v7(
         &mut self,
         _origins: &[String],
@@ -1822,7 +1805,6 @@ pub trait XcspCallback {
      *
      * @param _list the list of the constraint
      */
-
     fn on_constraint_circuit_v1(&mut self, _list: &Vec<String>) {
         println!("c Circuit Variant 1 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -1942,7 +1924,6 @@ pub trait XcspCallback {
      * @param positive the positive variables in the clause
      * @param negative the negative variables in the clause
      */
-
     fn on_constraint_clause(&mut self, _positive: &[String], _negative: &[String]) {
         println!("c Clause not yet implemented");
         panic!("s UNSUPPORTED");
@@ -2149,7 +2130,6 @@ pub trait XcspCallback {
      * @param list the list
      * @param coefs the vector of coefficients
      */
-
     fn on_minimize_v1(&mut self, _type: XElementOperator, _list: &[String], _coefs: &[i32]) {
         println!("c Objective Minimize Variant 1 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -2171,11 +2151,11 @@ pub trait XcspCallback {
      * @param list the list
      * @param coefs the vector of coefficients
      */
-
     fn on_maximize_v1(&mut self, _type: XElementOperator, _list: &[String], _coefs: &[i32]) {
         println!("c Objective Maximize Variant 1 not yet implemented");
         panic!("s UNSUPPORTED");
     }
+
     /**
      * The callback function related to an objective minimize a sum/product with vars coefs
      * See http://xcsp.org/specifications/objectives
@@ -2192,7 +2172,6 @@ pub trait XcspCallback {
      * @param list the list
      * @param coefs the vector of coefficients
      */
-
     fn on_minimize_v2(&mut self, _type: XElementOperator, _list: &[String], _coefs: &[String]) {
         println!("c Objective Minimize Variant 2 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -2214,7 +2193,6 @@ pub trait XcspCallback {
      * @param list the list
      * @param coefs the vector of coefficients
      */
-
     fn on_maximize_v2(&mut self, _type: XElementOperator, _list: &[String], _coefs: &[String]) {
         println!("c Objective Maximize Variant 2 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -2236,7 +2214,6 @@ pub trait XcspCallback {
      * @param list the list
      * @param coefs the vector of coefficients
      */
-
     fn on_minimize_v3(&mut self, _type: XElementOperator, _list: &[ExpressionTree], _coefs: &[i32]) {
         println!("c Objective Minimize Variant 3 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -2258,7 +2235,6 @@ pub trait XcspCallback {
      * @param list the list
      * @param coefs the vector of coefficients
      */
-
     fn on_maximize_v3(&mut self, _type: XElementOperator, _list: &[ExpressionTree], _coefs: &[i32]) {
         println!("c Objective Maximize Variant 3 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -2279,7 +2255,6 @@ pub trait XcspCallback {
      * @param list the list
      * @param coefs the vector of coefficients
      */
-
     fn on_minimize_v4(&mut self, _type: XElementOperator, _list: &[ExpressionTree], _coefs: &[String]) {
         println!("c Objective Minimize Variant 4 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -2301,7 +2276,6 @@ pub trait XcspCallback {
      * @param list the list
      * @param coefs the vector of coefficients
      */
-
     fn on_maximize_v4(&mut self, _type: XElementOperator, _list: &[ExpressionTree], _coefs: &[String]) {
         println!("c Objective Maximize Variant 4 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -2321,7 +2295,6 @@ pub trait XcspCallback {
      * @param type SUM, PRODUCT...
      * @param list the list
      */
-
     fn on_minimize_v5(&mut self, _type: XElementOperator, _list: &[String]) {
         println!("c Objective Minimize Variant 5 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -2341,7 +2314,6 @@ pub trait XcspCallback {
      * @param type SUM, PRODUCT...
      * @param list the list
      */
-
     fn on_maximize_v5(&mut self, _type: XElementOperator, _list: &[String]) {
         println!("c Objective Maximize Variant 5 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -2361,7 +2333,6 @@ pub trait XcspCallback {
      * @param type SUM, PRODUCT...
      * @param list the list
      */
-
     fn on_minimize_v6(&mut self, _type: XElementOperator, _list: &[ExpressionTree]) {
         println!("c Objective Minimize Variant 6 not yet implemented");
         panic!("s UNSUPPORTED");
@@ -2381,7 +2352,6 @@ pub trait XcspCallback {
      * @param type SUM, PRODUCT...
      * @param list the list
      */
-
     fn on_maximize_v6(&mut self, _type: XElementOperator, _list: &[ExpressionTree]) {
         println!("c Objective Maximize Variant 6 not yet implemented");
         panic!("s UNSUPPORTED");

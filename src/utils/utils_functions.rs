@@ -69,7 +69,7 @@ pub mod xcsp3_utils {
         if condition.is_empty() {
             (None, None)
         } else {
-            let tmp = str_to_condition(&condition);
+            let tmp = str_to_condition(condition);
             (Some(tmp.0), Some(tmp.1))
         }
     }
@@ -208,7 +208,7 @@ pub mod xcsp3_utils {
             None => 0,
             Some(v) => {
                 let mut cnt: usize = 0;
-                for (_, c) in id[..v].chars().enumerate() {
+                for c in id[..v].chars() {
                     if c == '[' {
                         cnt += 1
                     }
@@ -480,16 +480,10 @@ pub fn to_int_list(the_list: &[XVarVal]) -> Vec<i32> {
 pub fn to_var_list(the_list: &[XVarVal], set: &XVariableSet) -> Vec<String> {
     the_list
         .iter()
-        .filter_map(|e| match e {
-            XVarVal::IntVar(s) => {
-                let tmp = set.construct_scope(&[&s]);
-                Some(tmp)
-            }
-            _ => {
-                panic!("Only vars in this list are allowed: {}", e)
-            }
+        .flat_map(|e| match e {
+            XVarVal::IntVar(s) => set.construct_scope(&[s]),
+            _ => panic!("Only vars in this list are allowed: {}", e),
         })
-        .flatten()
         .map(|(vs, _vv)| vs)
         .collect()
 }
@@ -526,22 +520,13 @@ pub fn scope_contains_expressions(scope: &[XVarVal]) -> bool {
 }
 
 pub fn is_int_list(scope: &[XVarVal]) -> bool {
-    match scope.first() {
-        Some(XVarVal::IntVal(_)) => true,
-        _ => false,
-    }
+    matches!(scope.first(), Some(XVarVal::IntVal(_)))
 }
 
 pub fn is_var_list(scope: &[XVarVal]) -> bool {
-    match scope.first() {
-        Some(XVarVal::IntVar(_)) => true,
-        _ => false,
-    }
+    matches!(scope.first(), Some(XVarVal::IntInterval(..)))
 }
 
 pub fn is_interval_list(scope: &[XVarVal]) -> bool {
-    match scope.first() {
-        Some(XVarVal::IntInterval(_, ..)) => true,
-        _ => false,
-    }
+    matches!(scope.first(), Some(XVarVal::IntInterval(..)))
 }

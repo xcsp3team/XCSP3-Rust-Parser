@@ -47,13 +47,13 @@ pub mod xcsp3_core {
     impl XConstraintUnfold for XAllDifferentExcept<'_> {
         fn extract_parameters(&mut self, arg: &[XVarVal]) {
             let tmp = self.max_args_used();
-            self.scope = inject_parameters_in_list(&*self.scope, arg, tmp);
-            self.except = inject_parameters_in_list(&*self.except, arg, tmp);
+            self.scope = inject_parameters_in_list(&self.scope, arg, tmp);
+            self.except = inject_parameters_in_list(&self.except, arg, tmp);
         }
         fn max_args_used(&self) -> i32 {
             max(
-                max_arg_in_list(&*self.except),
-                max_arg_in_list(&*self.scope),
+                max_arg_in_list(&self.except),
+                max_arg_in_list(&self.scope),
             )
         }
     }
@@ -78,7 +78,7 @@ pub mod xcsp3_core {
         }
 
         pub fn except(&self) -> Vec<i32> {
-            to_int_list(&*self.except)
+            to_int_list(&self.except)
         }
     }
 }

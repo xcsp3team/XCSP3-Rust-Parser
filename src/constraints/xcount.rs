@@ -56,8 +56,8 @@ pub mod xcsp3_core {
         fn max_args_used(&self) -> i32 {
             max(
                 max(
-                    max_arg_in_list(&*self.values),
-                    max_arg_in_list(&*self.scope),
+                    max_arg_in_list(&self.values),
+                    max_arg_in_list(&self.scope),
                 ),
                 arg_in_operand(&self.operand),
             )

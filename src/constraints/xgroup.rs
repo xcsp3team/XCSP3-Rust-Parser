@@ -48,8 +48,7 @@ pub mod xcsp3_core {
         }
 
         pub fn from_str(cc: XConstraintType<'a>, arg_str: &[String], set: &'a XVariableSet) -> Self {
-            let mut args: Vec<Vec<XVarVal>> = vec![];
-            args.reserve(arg_str.len());
+            let mut args: Vec<Vec<XVarVal>> = Vec::with_capacity(arg_str.len());
             for a in arg_str.iter() {
                 let arg: Vec<XVarVal> = list_to_vec_var_val(a)
                     .iter()

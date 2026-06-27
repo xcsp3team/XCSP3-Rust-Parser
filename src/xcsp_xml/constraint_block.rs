@@ -32,10 +32,13 @@ pub mod xcsp3_xml {
     #[derive(Deserialize, Debug)]
     pub struct ConstraintBlock {
         #[serde(rename = "@id", default)]
+        #[allow(dead_code)]
         pub id: String,
         #[serde(rename = "@note", default)]
+        #[allow(dead_code)]
         pub note: String,
         #[serde(rename = "@class", default)]
+        #[allow(dead_code)]
         pub r#type: String,
         #[serde(rename = "$value", default)]
         pub constraints: Vec<ConstraintType>,

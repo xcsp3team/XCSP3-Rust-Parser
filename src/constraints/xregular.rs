@@ -44,7 +44,7 @@ pub mod xcsp3_core {
 
     impl XConstraintUnfold for XRegular<'_> {
         fn extract_parameters(&mut self, arg: &[XVarVal]) {
-            self.scope = inject_parameters_in_list(&*self.scope, arg, -1);
+            self.scope = inject_parameters_in_list(&self.scope, arg, -1);
         }
 
         fn max_args_used(&self) -> i32 {

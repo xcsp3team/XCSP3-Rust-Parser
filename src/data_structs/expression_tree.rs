@@ -156,7 +156,7 @@ pub mod xcsp3_utils {
             let mut scope = vec![];
             for e in self.first_order_iter() {
                 if let TreeNode::Variable(v) = e {
-                    if scope.contains(v) == false {
+                    if !scope.contains(v) {
                         scope.push(v.clone());
                     }
                 }
@@ -221,7 +221,7 @@ pub mod xcsp3_utils {
         }
 
         fn parse(expression: &str) -> TreeNode {
-            if expression.contains("(") == false {
+            if !expression.contains("(") {
                 // This is only a variable
                 return TreeNode::Variable(expression.parse().unwrap());
             }

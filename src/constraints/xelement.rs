@@ -67,17 +67,17 @@ pub mod xcsp3_core {
             }
         }
         fn max_args_used(&self) -> i32 {
-            let tmp = max_arg_in_list(&*self.scope);
+            let tmp = max_arg_in_list(&self.scope);
             let tmp = match self.operand.clone() {
                 Some(v) => max(tmp, arg_in_operand(&v)),
                 None => tmp,
             };
             let tmp = match self.index() {
-                Some(v) => max(tmp, arg_in_var(&v)),
+                Some(v) => max(tmp, arg_in_var(v)),
                 None => tmp,
             };
             match self.value() {
-                Some(v) => max(tmp, arg_in_var(&v)),
+                Some(v) => max(tmp, arg_in_var(v)),
                 None => tmp,
             }
         }

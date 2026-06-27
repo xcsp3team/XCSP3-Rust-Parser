@@ -75,18 +75,10 @@ pub mod xcsp3_core {
 
     impl<'a> XConstraintSet<'a> {
         pub fn new(set: &'a XVariableSet) -> XConstraintSet<'a> {
-            XConstraintSet {
-                constraints: vec![],
-                set,
-            }
+            XConstraintSet { constraints: vec![], set }
         }
 
-        pub fn build_no_overlap_k_dim(
-            &mut self,
-            list: &str,
-            lengths_str: &str,
-            zero_ignored_str: &str,
-        ) {
+        pub fn build_no_overlap_k_dim(&mut self, list: &str, lengths_str: &str, zero_ignored_str: &str) {
             let c = XNoOverlapKDim::from_str(list, lengths_str, zero_ignored_str, self.set);
             self.constraints.push(XConstraintType::XNoOverlapKDim(c));
         }
@@ -95,14 +87,7 @@ pub mod xcsp3_core {
             let c = XNoOverlap::from_str(list, lengths_str, zero_ignored_str, self.set);
             self.constraints.push(XConstraintType::XNoOverlap(c));
         }
-        pub fn build_bin_packing(
-            &mut self,
-            list: &str,
-            sizes: &str,
-            condition: &str,
-            limits: &str,
-            loads: &str,
-        ) {
+        pub fn build_bin_packing(&mut self, list: &str, sizes: &str, condition: &str, limits: &str, loads: &str) {
             let c = XBinpacking::from_str(list, sizes, condition, limits, loads, self.set);
             self.constraints.push(XConstraintType::XBinpacking(c));
         }
@@ -145,34 +130,15 @@ pub mod xcsp3_core {
             start_index2: &str,
             value_str: &str,
         ) {
-            let c = XChannel::from_str(
-                list1,
-                start_index1,
-                list2,
-                start_index2,
-                value_str,
-                self.set,
-            );
+            let c = XChannel::from_str(list1, start_index1, list2, start_index2, value_str, self.set);
             self.constraints.push(XConstraintType::XChannel(c));
         }
-        pub fn build_cardinality(
-            &mut self,
-            list: &str,
-            values_str: &str,
-            occurs_str: &str,
-            closed_str: &str,
-        ) {
+        pub fn build_cardinality(&mut self, list: &str, values_str: &str, occurs_str: &str, closed_str: &str) {
             let c = XCardinality::from_str(list, values_str, occurs_str, closed_str, self.set);
             self.constraints.push(XConstraintType::XCardinality(c));
         }
 
-        pub fn build_stretch(
-            &mut self,
-            list: &str,
-            value_str: &str,
-            widths_str: &str,
-            patterns_str: &str,
-        ) {
+        pub fn build_stretch(&mut self, list: &str, value_str: &str, widths_str: &str, patterns_str: &str) {
             let c = XStretch::from_str(list, value_str, widths_str, patterns_str, self.set);
             self.constraints.push(XConstraintType::XStretch(c));
         }
@@ -184,14 +150,7 @@ pub mod xcsp3_core {
             start_index_str: &str,
             condition: &str,
         ) {
-            let c = XElement::from_str(
-                vars,
-                values_str,
-                index_str,
-                start_index_str,
-                condition,
-                self.set,
-            );
+            let c = XElement::from_str(vars, values_str, index_str, start_index_str, condition, self.set);
             self.constraints.push(XConstraintType::XElement(c));
         }
 
@@ -203,14 +162,7 @@ pub mod xcsp3_core {
             arcs_str: &str,
             condition_str: &str,
         ) {
-            let c = XFlow::from_str(
-                list_str,
-                balance_str,
-                weights_str,
-                arcs_str,
-                condition_str,
-                self.set,
-            );
+            let c = XFlow::from_str(list_str, balance_str, weights_str, arcs_str, condition_str, self.set);
             self.constraints.push(XConstraintType::XFlow(c));
         }
 
@@ -271,24 +223,12 @@ pub mod xcsp3_core {
             let c = XMaxMin::from_str(vars, condition, false, self.set);
             self.constraints.push(XConstraintType::XMaximum(c));
         }
-        pub fn build_maximum_arg(
-            &mut self,
-            vars: &str,
-            rank: &str,
-            start_index: i32,
-            condition: &str,
-        ) {
+        pub fn build_maximum_arg(&mut self, vars: &str, rank: &str, start_index: i32, condition: &str) {
             let c = XMaxMinArg::from_str(vars, condition, rank, start_index, true, self.set);
             self.constraints.push(XConstraintType::XMaximumArg(c));
         }
 
-        pub fn build_minimum_arg(
-            &mut self,
-            vars: &str,
-            rank: &str,
-            start_index: i32,
-            condition: &str,
-        ) {
+        pub fn build_minimum_arg(&mut self, vars: &str, rank: &str, start_index: i32, condition: &str) {
             let c = XMaxMinArg::from_str(vars, condition, rank, start_index, false, self.set);
             self.constraints.push(XConstraintType::XMinimumArg(c));
         }
@@ -313,13 +253,7 @@ pub mod xcsp3_core {
             self.constraints.push(XConstraintType::XIntention(c));
         }
 
-        pub fn build_regular(
-            &mut self,
-            list: &str,
-            transitions_str: &str,
-            start_str: &str,
-            final_str: &str,
-        ) {
+        pub fn build_regular(&mut self, list: &str, transitions_str: &str, start_str: &str, final_str: &str) {
             let c = XRegular::from_str(list, transitions_str, start_str, final_str, self.set);
             self.constraints.push(XConstraintType::XRegular(c));
         }
@@ -361,8 +295,7 @@ pub mod xcsp3_core {
 
         pub fn build_all_different_except(&mut self, list: &str, except: &str) {
             let c = XAllDifferentExcept::from_str(list, except, self.set);
-            self.constraints
-                .push(XConstraintType::XAllDifferentExcept(c));
+            self.constraints.push(XConstraintType::XAllDifferentExcept(c));
         }
         pub fn build_all_different_list(&mut self, lists: &[String]) {
             let c = XAllDifferentList::from_str(lists, self.set);
@@ -370,8 +303,7 @@ pub mod xcsp3_core {
         }
         pub fn build_all_different_matrix(&mut self, list: &str) {
             let c = XAllDifferentMatrix::from_str(list, self.set);
-            self.constraints
-                .push(XConstraintType::XAllDifferentMatrix(c));
+            self.constraints.push(XConstraintType::XAllDifferentMatrix(c));
         }
 
         pub fn build_circuit(&mut self, list: &str, size: &str) {
@@ -382,13 +314,7 @@ pub mod xcsp3_core {
             let c = XClause::from_str(value, self.set);
             self.constraints.push(XConstraintType::XClause(c));
         }
-        pub fn build_knapsack(
-            &mut self,
-            list: &str,
-            weights: &str,
-            profits: &str,
-            conditions: &Box<[String]>,
-        ) {
+        pub fn build_knapsack(&mut self, list: &str, weights: &str, profits: &str, conditions: &[String]) {
             let c = XKnapsack::from_str(list, weights, profits, conditions, self.set);
             self.constraints.push(XConstraintType::XKnapsack(c));
         }

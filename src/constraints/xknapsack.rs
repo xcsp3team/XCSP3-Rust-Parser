@@ -60,10 +60,10 @@ pub mod xcsp3_core {
 
         fn max_args_used(&self) -> i32 {
             let mut tmp = max(arg_in_operand(&self.profit_operand), arg_in_operand(&self.weight_operand));
-            tmp = max(tmp, max_arg_in_list(&*self.scope));
+            tmp = max(tmp, max_arg_in_list(&self.scope));
 
-            tmp = max(tmp, max_arg_in_list(&*self.profits));
-            max(tmp, max_arg_in_list(&*self.weights))
+            tmp = max(tmp, max_arg_in_list(&self.profits));
+            max(tmp, max_arg_in_list(&self.weights))
         }
     }
     impl<'a> XKnapsack<'a> {
@@ -71,14 +71,14 @@ pub mod xcsp3_core {
             list: &str,
             weights: &str,
             profits: &str,
-            conditions: &Box<[String]>,
+            conditions: &[String],
             set: &'a XVariableSet,
         ) -> Self {
             let scope = list_to_vec_var_val(list);
             let weights = list_to_vec_var_val(weights);
             let profits = list_to_vec_var_val(profits);
-            let (weight_operator, weight_operand) = str_to_condition(&*conditions[0]);
-            let (profit_operator, profit_operand) = str_to_condition(&*conditions[1]);
+            let (weight_operator, weight_operand) = str_to_condition(&conditions[0]);
+            let (profit_operator, profit_operand) = str_to_condition(&conditions[1]);
             Self::new(scope, weights, profits, weight_operator, weight_operand, profit_operator, profit_operand, set)
         }
 

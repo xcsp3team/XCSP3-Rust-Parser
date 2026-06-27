@@ -46,13 +46,13 @@ pub mod xcsp3_core {
     impl XConstraintUnfold for XPrecedence<'_> {
         fn extract_parameters(&mut self, arg: &[XVarVal]) {
             let tmp = self.max_args_used();
-            self.scope = inject_parameters_in_list(&*self.scope, arg, tmp);
+            self.scope = inject_parameters_in_list(&self.scope, arg, tmp);
             if let Some(vals) = &mut self.values {
                 *vals = inject_parameters_in_list(vals, arg, tmp);
             }
         }
         fn max_args_used(&self) -> i32 {
-            let tmp = max_arg_in_list(&*self.scope);
+            let tmp = max_arg_in_list(&self.scope);
             match self.values.as_deref() {
                 Some(v) => max(tmp, max_arg_in_list(v)),
                 None => tmp,

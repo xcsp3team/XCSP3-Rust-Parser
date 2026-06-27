@@ -44,14 +44,8 @@ pub mod xcsp3_xml {
     impl PartialEq<InstanceType> for &InstanceType {
         fn eq(&self, other: &InstanceType) -> bool {
             match self {
-                InstanceType::Cop => match other {
-                    InstanceType::Cop => true,
-                    _ => false,
-                },
-                InstanceType::Csp => match other {
-                    InstanceType::Csp => true,
-                    _ => false,
-                },
+                InstanceType::Cop => matches!(other, InstanceType::Cop),
+                InstanceType::Csp => matches!(other, InstanceType::Csp),
             }
         }
     }
@@ -138,7 +132,7 @@ pub mod xcsp3_xml {
                     VariableType::Array(var_array_str) => {
                         // println!("var_array {:?}", var_array)
 
-                        if var_array_str.r#as.is_empty() == false {
+                        if !var_array_str.r#as.is_empty() {
                             variables.build_variable_array_as(
                                 &var_array_str.id,
                                 &var_array_str.size,
@@ -201,8 +195,8 @@ pub mod xcsp3_xml {
                                 set.build_all_different_except(e, except);
                             }
                         } else {
-                            let tmp: Vec<_> = list.iter().map(|e| e.clone()).collect();
-                            set.build_all_different_list(&*tmp);
+                            let tmp: Vec<_> = list.to_vec();
+                            set.build_all_different_list(&tmp);
                         }
                     } else {
                         set.build_all_different_matrix(matrix);
@@ -228,16 +222,14 @@ pub mod xcsp3_xml {
                 }
                 ConstraintType::Precedence { vars, list, values } => {
                     if !vars.is_empty() {
-                        set.build_precedence(vars, &*values.value, false);
+                        set.build_precedence(vars, &values.value, false);
                     } else {
                         let mut tmp = false;
-                        if values.covered.is_empty() == false {
-                            if values.covered == "true" {
-                                tmp = true;
-                            }
+                        if !values.covered.is_empty() && values.covered == "true" {
+                            tmp = true;
                         }
                         for e in list.iter() {
-                            set.build_precedence(e, &*values.value, tmp);
+                            set.build_precedence(e, &values.value, tmp);
                         }
                     }
                 }
@@ -251,7 +243,7 @@ pub mod xcsp3_xml {
                             "strictly_decreasing" => String::from("lt"),
                             _ => panic!("case undefined in ordered constraint: {}", case), // default case
                         };
-                        set.build_ordered(vars, lengths, &*op)
+                        set.build_ordered(vars, lengths, &op)
                     } else {
                         set.build_ordered(list, lengths, operator)
                     }
@@ -288,7 +280,7 @@ pub mod xcsp3_xml {
                 ConstraintType::Maximum { list, condition } => set.build_maximum(list, condition),
                 ConstraintType::MinimumArg { list, rank, condition } => {
                     set.build_minimum_arg(
-                        &*list.value,
+                        &list.value,
                         if rank.is_empty() { "any" } else { rank },
                         if list.start_index.is_empty() { 0 } else { list.start_index.parse().unwrap() },
                         condition,
@@ -296,7 +288,7 @@ pub mod xcsp3_xml {
                 }
                 ConstraintType::MaximumArg { list, rank, condition } => {
                     set.build_maximum_arg(
-                        &*list.value,
+                        &list.value,
                         if rank.is_empty() { "any" } else { rank },
                         if list.start_index.is_empty() { 0 } else { list.start_index.parse().unwrap() },
                         condition,
@@ -308,11 +300,11 @@ pub mod xcsp3_xml {
                         set.build_element(&vars.value, value, index, &vars.start_index, condition)
                     } else {
                         set.build_element_matrix(
-                            &*matrix.value,
+                            &matrix.value,
                             value,
                             index,
-                            &*matrix.row_index,
-                            &*matrix.col_index,
+                            &matrix.row_index,
+                            &matrix.col_index,
                             condition,
                         )
                     }
@@ -346,7 +338,7 @@ pub mod xcsp3_xml {
                     set.build_instantiation(vars, values);
                 }
                 ConstraintType::Slide(slide) => {
-                    XcspXmlModel::parse_constraint(&*slide.constraint, set);
+                    XcspXmlModel::parse_constraint(&slide.constraint, set);
                     match set.get_last_constraint() {
                         None => {
                             panic!("slide has no constraint template");
@@ -354,16 +346,16 @@ pub mod xcsp3_xml {
                         Some(cc) => {
                             set.build_slide(
                                 cc,
-                                &*slide.arg.vars,
-                                &*slide.arg.offset,
-                                &*slide.circular,
-                                &*slide.arg.collect,
+                                &slide.arg.vars,
+                                &slide.arg.offset,
+                                &slide.circular,
+                                &slide.arg.collect,
                             );
                         }
                     }
                 }
                 ConstraintType::Channel { lists, with_value, simplified_list } => {
-                    if simplified_list.is_empty() == false {
+                    if !simplified_list.is_empty() {
                         set.build_channel(simplified_list, "0", "", "0", "");
                         return;
                     }
@@ -386,7 +378,7 @@ pub mod xcsp3_xml {
                 }
 
                 ConstraintType::Lex { lists, matrix, operator } => {
-                    if matrix.is_empty() == false {
+                    if !matrix.is_empty() {
                         set.build_lex_matrix(matrix, operator)
                     } else {
                         set.build_lex(lists, operator)
