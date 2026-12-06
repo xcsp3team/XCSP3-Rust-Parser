@@ -31,7 +31,7 @@ use xcsp3_rust_parser::xcsp_runner::XcspRunner;
 fn main() {
     let xml_file = env::args()
         .nth(2)
-        .unwrap_or_else(|| "instances/my-example.xml".to_string());
+        .unwrap_or_else(|| "instances/AllInterval-009.xml".to_string());
 
     let mut solver = PrintingSolver::new();
     println!("Parse {}", xml_file);

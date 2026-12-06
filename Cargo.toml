@@ -12,7 +12,7 @@ keywords = [
     "parser",
 ]
 authors = [
-    "xcsp3team (contact@xcsp.org)",
+    "xcsp3team (contact@xcsp.org)", "Gilles Audemard (audemard@cril.fr)"
 ]
 include = [
     "src/*",
@@ -21,12 +21,12 @@ include = [
 ]
 
 
-description = "xcsp3-rust is a library that help constraint programming solvers implemented by Rust to read XCSP3 files."
+description = "xcsp3-rust-parser is a library that help constraint programming solvers implemented by Rust to read XCSP3 files."
 readme = "README.md"
-categories = ["Text processing"]
+categories = ["parsing", "science"]
 license = "MIT"
 repository = "https://github.com/xcsp3team/XCSP3-Rust-Parser"
-
+homepage = "https://www.xcsp.org/"
 
 [dependencies]
 quick-xml = { version = "0.29.0", features = ["serialize", "overlapped-lists"] }

@@ -60,7 +60,7 @@ Add the library to your `Cargo.toml`:
 Or, when using it from a local checkout:
 
 ```toml 
-[dependencies] xcsp3-parser-rust = { path = "../xcsp3-rust" }
+[dependencies] xcsp3-parser-rust = { path = "../xcsp3-parser-rust" }
 ```
 
 ## Example
@@ -72,7 +72,7 @@ use xcsp3_rust::example_callback::PrintingSolver;
 use xcsp3_rust::xcsp_runner::XcspRunner;
 
 fn main() {
-    let xml_file = "instances/my-example.xml";
+    let xml_file = "instances/AllInterval-009.xml";
     let mut solver = PrintingSolver::new();
 
     println!("Parse {}", xml_file);
@@ -87,24 +87,38 @@ fn main() {
 Run it with:
 
 ```bash 
-cargo run -- instances/my-example.xml
+cargo run -- instances/AllInterval-009.xml
 ``` 
 
 The example callback prints each parsed item, for example:
 
 ```text 
-Parse instances/my-example.xml 
+Parse instances/AllInterval-009.xml 
 Start to load an instance of type Csp 
 
 === Variables === 
-Interval Var x[0]: 1..9 
-Interval Var x[1]: 1..9 
-Number of variables: 2
+An array of variables named x
+  Interval Var     x[0]: 0..8
+  Interval Var     x[1]: 0..8
+...
+...
+  Interval Var     y[6]: 1..8
+  Interval Var     y[7]: 1..8
+Array of variables done
+Number of variables: 17
 
 === Constraints === 
-[AllDiff] ["x[0]", "x[1]"] 
-Number of constraints: 1
-Done... 
+  [AllDiff]  ["x[0]", "x[1]", "x[2]", "x[3]", "x[4]", "x[5]", "x[6]", "x[7]", "x[8]"]
+  [AllDiff]  ["y[0]", "y[1]", "y[2]", "y[3]", "y[4]", "y[5]", "y[6]", "y[7]"]
+  [Group] begin
+  [Intent]   Eq(y[0],Dist(x[0],x[1],)) list=["y[0]", "x[0]", "x[1]"]
+  [Intent]   Eq(y[1],Dist(x[1],x[2],)) list=["y[1]", "x[1]", "x[2]"]
+...
+...
+[Group] end
+Number of constraints: 10 
+
+Done...
 Successful parsing!
 ```
 
