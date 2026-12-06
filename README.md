@@ -54,14 +54,10 @@ This lets solver developers translate XCSP3 instances into their own internal so
 Add the library to your `Cargo.toml`:
 
 ```toml 
-[dependencies] xcsp3-parser-rust = "0.1.0"
+[dependencies] 
+xcsp3-rust-parser = "0.1.0"
 ```
 
-Or, when using it from a local checkout:
-
-```toml 
-[dependencies] xcsp3-parser-rust = { path = "../xcsp3-parser-rust" }
-```
 
 ## Example
 
